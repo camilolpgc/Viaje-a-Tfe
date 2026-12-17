@@ -2,13 +2,13 @@
   const routes = {
     orotava: {
       title: 'La Orotava secreta · Ruta Azul',
-      desc: 'Paseo urbano autoguiado por la historia, las casas señoriales y las tradiciones de La Orotava. Se muestra con un encuadre más cercano para apreciar mejor el recorrido por las calles.',
+      desc: 'Paseo urbano autoguiado por la historia, las casas señoriales y las tradiciones de La Orotava. Mapa centrado en el casco histórico, con las calles más visibles y el trazado completo.',
       kind: 'Paseo urbano',
       gpx: 'documentos/la-orotava-ruta-azul.gpx',
       color: '#1b5e4a',
       weight: 5,
-      zoomBoost: 2,
-      maxZoom: 17,
+      zoomBoost: 0,
+      maxZoom: 18,
       show3d: false
     },
     fortaleza: {
@@ -46,6 +46,7 @@
   const lengthEl = document.getElementById('map-length');
   const kindEl = document.getElementById('map-kind');
   const downloadEl = document.getElementById('map-download');
+  const orotavaGuide = document.getElementById('orotava-guide');
   const button3d = document.getElementById('map-3d');
   const iframe3d = document.getElementById('fortaleza-embed');
 
@@ -110,6 +111,9 @@
     descEl.textContent = route.desc;
     kindEl.textContent = route.kind;
     downloadEl.href = route.gpx;
+    if (orotavaGuide) {
+      orotavaGuide.style.display = key === 'orotava' ? 'inline-flex' : 'none';
+    }
 
     if (button3d) {
       if (route.show3d && route.show3dHref) {
@@ -143,7 +147,8 @@
 
       currentLayer = L.layerGroup(layers).addTo(map);
       const bounds = line.getBounds();
-      map.fitBounds(bounds, {padding:[20,20], maxZoom: route.maxZoom || 15});
+      map.fitBounds(bounds, {padding: key === 'orotava' ? [10,10] : [20,20], maxZoom: route.maxZoom || 15});
+      if (key === 'orotava') map.panTo(bounds.getCenter());
       if (route.zoomBoost) {
         const target = Math.min(route.maxZoom || 18, map.getZoom() + route.zoomBoost);
         map.setZoom(target);
